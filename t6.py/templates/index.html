@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Xác thực Mật khẩu Hiện đại</title>
+    <!-- Google Fonts: Outfit & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Style Link -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div class="logo-text">
+                    <h1>SecureAuth</h1>
+                    <span>Bảo vệ Mật khẩu Hiện đại</span>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="auth-tab">
+                    <i class="fa-solid fa-user-lock"></i> Trung tâm Xác thực
+                </button>
+                <button class="nav-tab" data-tab="profile-tab">
+                    <i class="fa-solid fa-key"></i> Đổi Mật khẩu
+                </button>
+                <button class="nav-tab" data-tab="admin-tab" id="btn-admin-tab">
+                    <i class="fa-solid fa-database"></i> Giám sát DB
+                </button>
+                <button class="nav-tab" data-tab="analysis-tab">
+                    <i class="fa-solid fa-gauge-high"></i> Kiểm tra Hiệu năng
+                </button>
+            </nav>
+            <div class="server-status">
+                <span class="status-indicator online"></span>
+                <span>Máy chủ Hoạt động</span>
+            </div>
+        </header>
+        <!-- Main Content Area -->
+        <main class="app-content">
+            
+            <!-- Tab 1: Auth Center -->
+            <section id="auth-tab" class="tab-content active">
+                <div class="grid-2col">
+                    <!-- Register Card -->
+                    <div class="card glass">
+                        <div class="card-header">
+                            <i class="fa-solid fa-user-plus text-gradient-purple"></i>
+                            <h2>Đăng ký Tài khoản</h2>
+                        </div>
+                        <p class="card-subtitle">Tạo tài khoản mới trong cơ sở dữ liệu sử dụng các thuật toán băm bảo mật hiện đại.</p>
+                        
+                        <form id="register-form" class="form-group">
+                            <div class="input-wrapper">
+                                <label for="reg-username">Tên đăng nhập</label>
+                                <div class="input-field">
+                                    <i class="fa-solid fa-user"></i>
+                                    <input type="text" id="reg-username" placeholder="Nhập tên đăng nhập" required autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="input-wrapper">
+                                <label for="reg-password">Mật khẩu</label>
+                                <div class="input-field">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" id="reg-password" placeholder="Tối thiểu 8 ký tự" required>
+                                    <i class="fa-solid fa-eye toggle-password" data-target="reg-password"></i>
+                                </div>
+                                <div class="password-strength">
+                                    <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+                                    <span class="strength-text" id="strength-text">Độ mạnh: Yếu</span>
+                                </div>
+                            </div>
+                            <div class="input-wrapper">
+                                <label for="reg-algo">Thuật toán Hashing</label>
+                                <div class="input-field select-field">
+                                    <i class="fa-solid fa-gears"></i>
+                                    <select id="reg-algo">
+                                        <option value="bcrypt" selected>bcrypt (Blowfish key setup)</option>
+                                        <option value="argon2id">Argon2id (Memory/Time Hard)</option>
+                                        <option value="pbkdf2">PBKDF2 (HMAC-SHA256)</option>
+                                    </select>
+                                </div>
+                                <p class="helper-text" id="algo-helper-text">
+                                    Sử dụng cơ chế adaptive hashing dựa trên Blowfish. Chống bẻ khóa GPU cực tốt.
+                                </p>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <span>Tạo Tài khoản</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </form>
+                        <div id="reg-feedback" class="feedback-message"></div>
+                    </div>
+                    <!-- Login Card -->
+                    <div class="card glass">
+                        <div class="card-header">
+                            <i class="fa-solid fa-right-to-bracket text-gradient-blue"></i>
+                            <h2>Đăng nhập Hệ thống</h2>
+                        </div>
+                        <p class="card-subtitle">Truy cập tài khoản của bạn. Hệ thống sử dụng cơ chế xác thực một chiều tương ứng.</p>
+                        
+                        <form id="login-form" class="form-group">
+                            <div class="input-wrapper">
+                                <label for="login-username">Tên đăng nhập</label>
+                                <div class="input-field">
+                                    <i class="fa-solid fa-user"></i>
+                                    <input type="text" id="login-username" placeholder="Nhập tên đăng nhập" required autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="input-wrapper">
+                                <label for="login-password">Mật khẩu</label>
+                                <div class="input-field">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" id="login-password" placeholder="Nhập mật khẩu" required>
+                                    <i class="fa-solid fa-eye toggle-password" data-target="login-password"></i>
+                                </div>
+                            </div>
+                            <!-- Lockout Alert Widget (Hidden by default) -->
+                            <div id="lockout-widget" class="lockout-widget hidden">
+                                <div class="lockout-header">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>TÀI KHOẢN BỊ KHÓA TẠM THỜI</span>
+                                </div>
+                                <p>Đã nhập sai quá nhiều lần. Vui lòng đợi <span id="lockout-timer" class="timer-bold">60s</span> trước khi thử lại.</p>
+                                <div class="lockout-progress"><div class="lockout-bar" id="lockout-bar"></div></div>
+                            </div>
+                            <button type="submit" class="btn btn-secondary" id="btn-login-submit">
+                                <span>Đăng nhập</span>
+                                <i class="fa-solid fa-key"></i>
+                            </button>
+                        </form>
+                        <div id="login-feedback" class="feedback-message"></div>
+                    </div>
+                </div>
+            </section>
+            <!-- Tab 2: Profile Update Key -->
+            <section id="profile-tab" class="tab-content">
+                <div class="card glass max-width-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-shield-halved text-gradient-green"></i>
+                        <h2>Đổi Mật khẩu An toàn</h2>
+                    </div>
+                    <p class="card-subtitle">Cập nhật mật khẩu tài khoản. Yêu cầu nhập mật khẩu hiện tại để đảm bảo an toàn.</p>
+                    
+                    <form id="change-pwd-form" class="form-group">
+                        <div class="grid-2col">
+                            <div class="input-wrapper">
+                                <label for="chg-username">Tên đăng nhập</label>
+                                <div class="input-field">
+                                    <i class="fa-solid fa-user"></i>
+                                    <input type="text" id="chg-username" placeholder="Tên đăng nhập cần cập nhật" required>
+                                </div>
+                            </div>
+                            <div class="input-wrapper">
+                                <label for="chg-current-password">Mật khẩu Hiện tại</label>
+                                <div class="input-field">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" id="chg-current-password" placeholder="Nhập mật khẩu hiện tại" required>
+                                    <i class="fa-solid fa-eye toggle-password" data-target="chg-current-password"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid-2col">
+                            <div class="input-wrapper">
+                                <label for="chg-new-password">Mật khẩu Mới</label>
+                                <div class="input-field">
+                                    <i class="fa-solid fa-lock"></i>
+                                    <input type="password" id="chg-new-password" placeholder="Tối thiểu 8 ký tự" required>
+                                    <i class="fa-solid fa-eye toggle-password" data-target="chg-new-password"></i>
+                                </div>
+                            </div>
+                            <div class="input-wrapper">
+                                <label for="chg-new-algo">Thuật toán Hash Mới</label>
+                                <div class="input-field select-field">
+                                    <i class="fa-solid fa-gears"></i>
+                                    <select id="chg-new-algo">
+                                        <option value="bcrypt" selected>bcrypt</option>
+                                        <option value="argon2id">Argon2id</option>
+                                        <option value="pbkdf2">PBKDF2</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary margin-top">
+                            <span>Cập nhật Mật khẩu</span>
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </form>
+                    <div id="change-pwd-feedback" class="feedback-message"></div>
+                </div>
+            </section>
+            <!-- Tab 3: DB Inspector -->
+            <section id="admin-tab" class="tab-content">
+                <!-- DB Control Strip -->
+                <div class="admin-controls glass">
+                    <h3>Bảng điều khiển Giám sát Cơ sở dữ liệu</h3>
+                    <div class="button-group">
+                        <button class="btn btn-small btn-danger" id="btn-clear-db">
+                            <i class="fa-solid fa-trash-can"></i> Xóa Cơ sở dữ liệu
+                        </button>
+                        <button class="btn btn-small btn-secondary" id="btn-refresh-db">
+                            <i class="fa-solid fa-arrows-rotate"></i> Tải lại dữ liệu
+                        </button>
+                    </div>
+                </div>
+                <!-- Database Users Table -->
+                <div class="card glass margin-top">
+                    <div class="table-title">
+                        <i class="fa-solid fa-users text-gradient-blue"></i>
+                        <h2>Bảng Dữ liệu: <code>users</code></h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên đăng nhập</th>
+                                    <th>Thuật toán</th>
+                                    <th>Salt (Trích xuất rõ)</th>
+                                    <th>Chuỗi Hash Mật khẩu (Lưu trong DB)</th>
+                                    <th>Số lần sai</th>
+                                    <th>Thời hạn khóa (UTC)</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded dynamically -->
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">Không có tài khoản nào trong cơ sở dữ liệu. Hãy đăng ký để xem bản ghi tại đây.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Security Access Logs -->
+                <div class="card glass margin-top">
+                    <div class="table-title">
+                        <i class="fa-solid fa-clock-rotate-left text-gradient-purple"></i>
+                        <h2>Nhật ký Hoạt động & Xác thực (<code>login_logs</code>)</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="logs-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã Log</th>
+                                    <th>Thời gian</th>
+                                    <th>Tên đăng nhập</th>
+                                    <th>Địa chỉ IP</th>
+                                    <th>Trạng thái</th>
+                                    <th>Nội dung Nhật ký / Lý do</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded dynamically -->
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Chưa có nhật ký hoạt động nào được ghi lại. Thử đăng ký hoặc đăng nhập.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <!-- Tab 4: Analysis & Benchmarks -->
+            <section id="analysis-tab" class="tab-content">
+                <!-- Speed Benchmark Widget -->
+                <div class="card glass">
+                    <div class="card-header">
+                        <i class="fa-solid fa-gauge-high text-gradient-cyan"></i>
+                        <h2>Đo Hiệu năng Hashing trên Máy chủ</h2>
+                    </div>
+                    <p class="card-subtitle">
+                        Thực hiện đo đạc thực tế quá trình tính toán hash mật khẩu trực tiếp trên máy chủ này. 
+                        Nghiên cứu trực quan sự chênh lệch hiệu năng làm rõ lý do tại sao thuật toán băm chậm lại bảo vệ mật khẩu an toàn.
+                    </p>
+                    
+                    <div class="benchmark-container">
+                        <button class="btn btn-primary" id="btn-run-benchmark">
+                            <i class="fa-solid fa-play"></i> Chạy Đo Hiệu năng Thực tế
+                        </button>
+                        
+                        <div id="benchmark-loader" class="loader-wrapper hidden">
+                            <div class="loader"></div>
+                            <span>Đang đo tốc độ tính toán hash...</span>
+                        </div>
+                        <div id="benchmark-results" class="benchmark-results hidden">
+                            <!-- Visual Bar Charts -->
+                            <div class="chart-container">
+                                <div class="chart-row">
+                                    <div class="chart-label">
+                                        <strong>SHA-256 (Plain Hash)</strong>
+                                        <span class="desc">Tối ưu cho kiểm tra dữ liệu tốc độ cực nhanh. Cực kỳ nguy hiểm nếu dùng lưu mật khẩu.</span>
+                                    </div>
+                                    <div class="chart-bar-wrapper">
+                                        <div class="chart-bar sha256-bar" id="bar-sha256"></div>
+                                        <span class="chart-val" id="val-sha256">0.002 ms</span>
+                                    </div>
+                                </div>
+                                <div class="chart-row">
+                                    <div class="chart-label">
+                                        <strong>PBKDF2 (HMAC-SHA256)</strong>
+                                        <span class="desc">Chạy 100,000 vòng. Việc cấu hình vòng lặp tạo độ trễ bảo mật hợp lý.</span>
+                                    </div>
+                                    <div class="chart-bar-wrapper">
+                                        <div class="chart-bar pbkdf2-bar" id="bar-pbkdf2"></div>
+                                        <span class="chart-val" id="val-pbkdf2">65.0 ms</span>
+                                    </div>
+                                </div>
+                                <div class="chart-row">
+                                    <div class="chart-label">
+                                        <strong>bcrypt (Blowfish key setup)</strong>
+                                        <span class="desc">Cost factor 12. Làm chậm đáng kể tốc độ bẻ khóa trên CPU và GPU.</span>
+                                    </div>
+                                    <div class="chart-bar-wrapper">
+                                        <div class="chart-bar bcrypt-bar" id="bar-bcrypt"></div>
+                                        <span class="chart-val" id="val-bcrypt">152.0 ms</span>
+                                    </div>
+                                </div>
+                                <div class="chart-row">
+                                    <div class="chart-label">
+                                        <strong>Argon2id (Time: 3, Memory: 64MB)</strong>
+                                        <span class="desc">Thuật toán chiến thắng PHC. Yêu cầu bộ nhớ RAM lớn chống lại GPU/ASIC chuyên dụng.</span>
+                                    </div>
+                                    <div class="chart-bar-wrapper">
+                                        <div class="chart-bar argon2-bar" id="bar-argon2"></div>
+                                        <span class="chart-val" id="val-argon2">280.0 ms</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert-info glass">
+                                <i class="fa-solid fa-circle-info info-icon"></i>
+                                <div>
+                                    <h4>Bài toán Xác suất Brute-Force:</h4>
+                                    <p>
+                                        Nếu kẻ tấn công đánh cắp cơ sở dữ liệu chứa hash SHA-256, một chiếc card đồ họa GPU RTX 4090 có thể tính toán tới <strong>20 tỷ hash mỗi giây</strong>. Mật khẩu 8 ký tự thông thường sẽ bị dò ra trong vài phút.
+                                    </p>
+                                    <p class="margin-top-xs">
+                                        Với **bcrypt** hoặc **Argon2id** (tốn khoảng 150ms mỗi lượt kiểm tra), chính chiếc card GPU đó bị giảm hiệu suất nghiêm trọng do không thể thực thi song song hiệu quả (yêu cầu cấu trúc bộ nhớ RAM của Argon2id). Thời gian bẻ khóa mật khẩu bị kéo dài thêm **hàng triệu lần**, khiến các cuộc tấn công brute-force trở nên bất khả thi.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Theory Comparison -->
+                <div class="card glass margin-top">
+                    <div class="card-header">
+                        <i class="fa-solid fa-book-bookmark text-gradient-purple"></i>
+                        <h2>Bảng So sánh Lý thuyết các Phương pháp</h2>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thuật toán</th>
+                                    <th>Loại hình</th>
+                                    <th>Cơ chế Salt</th>
+                                    <th>Độ phức tạp tùy biến</th>
+                                    <th>Chống bẻ khóa (GPU/ASIC)</th>
+                                    <th>Mục đích sử dụng / Tính phù hợp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>TripleDES</strong></td>
+                                    <td>Mã hóa đối xứng (Hai chiều)</td>
+                                    <td>Không có (Dùng khóa bí mật)</td>
+                                    <td>Cố định (Không thể điều chỉnh)</td>
+                                    <td class="text-danger">Nguy hiểm (Có thể giải mã ngược)</td>
+                                    <td class="text-danger"><strong>KHÔNG PHÙ HỢP.</strong> Mật khẩu không bao giờ được phép giải mã ngược. Lộ khóa bí mật sẽ lộ toàn bộ mật khẩu.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>SHA-256</strong></td>
+                                    <td>Hàm băm mật mã (Một chiều)</td>
+                                    <td>Không tự động (Thêm thủ công)</td>
+                                    <td>Không có (Tối ưu tốc độ nhanh)</td>
+                                    <td class="text-danger">Rất yếu (GPU tính toán cực nhanh)</td>
+                                    <td class="text-danger"><strong>KHÔNG PHÙ HỢP.</strong> Được thiết kế chạy quá nhanh. Kẻ tấn công bẻ khóa dễ dàng. Không có salt tự động dẫn tới Rainbow Table.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>PBKDF2</strong></td>
+                                    <td>Hàm dẫn xuất khóa một chiều</td>
+                                    <td>Tự động / Thủ công</td>
+                                    <td>Có (Điều chỉnh số vòng lặp)</td>
+                                    <td class="text-warning">Trung bình (Dễ bị quy mô lớn trên GPU)</td>
+                                    <td class="text-success"><strong>PHÙ HỢP.</strong> Đạt tiêu chuẩn bảo mật chính thống. Khả năng chống bẻ khóa tăng theo số vòng lặp.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>bcrypt</strong></td>
+                                    <td>Lược đồ băm mật khẩu chuyên dụng</td>
+                                    <td>Tự động (Nằm trong chuỗi hash)</td>
+                                    <td>Có (Điều chỉnh cost factor)</td>
+                                    <td class="text-success">Cao (Ngốn tài nguyên CPU/RAM)</td>
+                                    <td class="text-success"><strong>RẤT TỐT.</strong> Làm chậm các phần cứng bẻ khóa song song của kẻ tấn công hiệu quả.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Argon2id</strong></td>
+                                    <td>Lược đồ băm mật khẩu chuyên dụng</td>
+                                    <td>Tự động (Nằm trong chuỗi hash)</td>
+                                    <td>Có (Bộ nhớ, Thời gian, Luồng)</td>
+                                    <td class="text-success">Tối đa (Memory-hard vượt trội)</td>
+                                    <td class="text-success"><strong>TỐT NHẤT HIỆN NAY.</strong> Thuật toán chiến thắng cuộc thi PHC. Vô hiệu hóa hiệu năng bẻ khóa song song trên GPU/ASIC.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
